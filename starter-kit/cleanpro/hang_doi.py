@@ -13,22 +13,19 @@ class Node:
 
 class LinkedQueue:
     def __init__(self):
-        self.head = None    # node đầu hàng (đơn giặt sắp được giặt)
-        self.tail = None    # node cuối hàng (đơn giặt vừa đến)
+        self.head = None
+        self.tail = None
         self._size = 0
 
     def is_empty(self):
-        """Có sẵn."""
         return self.head is None
 
     def peek(self):
-        """Có sẵn. Trả về giá trị ở đầu hàng, không lấy ra."""
         if self.head is None:
             raise IndexError("hàng đợi rỗng")
         return self.head.value
 
     def to_list(self):
-        """Có sẵn. Trả về list các giá trị từ đầu đến cuối hàng (dùng khi chạy thử)."""
         ket_qua = []
         current = self.head
         while current is not None:
@@ -37,35 +34,58 @@ class LinkedQueue:
         return ket_qua
 
     def enqueue(self, value):
-        """Thêm value vào cuối hàng trong O(1)."""
         new_node = Node(value)
         if self.is_empty():
             self.head = self.tail = new_node
         else:
             self.tail.next = new_node
             self.tail = new_node
-        self.size +=1
+        self._size += 1  # Đã sửa từ self.size
 
     def dequeue(self):
-        """Lấy và trả về giá trị ở đầu hàng trong O(1). Hàng rỗng báo IndexError("hàng đợi rỗng")
-        (gọi self.peek() hoặc chép dòng raise trong peek() đều được)."""
         if self.is_empty():
             raise IndexError("hàng đợi rỗng")
         data = self.head.value
         self.head = self.head.next
 
-        if self.head == None:
+        if self.head is None:
             self.tail = None
-        self.size -=1
+        self._size -= 1  # Đã sửa từ self.size
         return data
 
-
     def size(self):
-        """Trả về số phần tử trong hàng, O(1)."""
-        return self.size
+        return self._size  # Đã sửa từ self.size
 
     def roi_hang(self, value):
         """PHA 2 (Mục 4.6). Đơn giặt có mã đơn giặt value rời hàng: bỏ node đầu tiên có giá trị value.
         Có thì trả True, không có thì trả False và hàng giữ nguyên."""
-        # PHA_2
-        pass
+        # 1. Hàng rỗng
+        if self.is_empty():
+            return False
+
+        # 2. Đơn giặt cần bỏ nằm ngay ở đầu hàng (head)
+        if self.head.value == value:
+            self.head = self.head.next
+            # Nếu sau khi bỏ mà hàng rỗng (tức là vừa bỏ đơn duy nhất)
+            if self.head is None:
+                self.tail = None
+            self._size -= 1
+            return True
+
+        # 3. Đơn giặt nằm ở giữa hoặc cuối hàng
+        prev = self.head
+        current = self.head.next
+        while current is not None:
+            if current.value == value:
+                # Bỏ qua node current bằng cách nối prev thẳng sang node sau current
+                prev.next = current.next
+                # Nếu node vừa bỏ là node cuối cùng (tail), lùi tail về prev
+                if current == self.tail:
+                    self.tail = prev
+                self._size -= 1
+                return True
+            prev = current
+            current = current.next
+
+        # 4. Duyệt hết hàng nhưng không tìm thấy
+        return False

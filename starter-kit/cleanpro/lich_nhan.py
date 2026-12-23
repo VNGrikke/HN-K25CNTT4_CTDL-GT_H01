@@ -38,39 +38,36 @@ class LichNhan:
         Dòng HOAN_THIEN bên dưới thuộc Mục 4.4: xoá hết các thao tác đang chờ làm lại."""
         self.ds_nhan.append(ma_don_giat)
         self._lich_su.push(("dat", ma_don_giat))
-        # self.lam_lai.clear()
+        self._lam_lai = ArrayStack()
 
     def huy_nhan(self, ma_don_giat):
-        """Huỷ lần xuất hiện đầu tiên của ma_don_giat, ghi ("huy", ma_don_giat, vi_tri), trả True.
-        Không có thì trả False, không ghi gì.
-        Mục 4.4: huỷ thành công thì xoá hết các thao tác đang chờ làm lại."""
         try:
             index = self.ds_nhan.index(ma_don_giat)
             self.ds_nhan.pop(index)
-            self._lich_su.push(["huy", ma_don_giat, index])
-            self._lam_lai.clear
+            self._lich_su.push(("huy", ma_don_giat, index))  # Dùng tuple ()
+            self._lam_lai = ArrayStack()   # Xoá hết thao tác chờ làm lại
             return True
         except ValueError:
             return False
 
-
     def hoan_tac(self):
-        """Bỏ thao tác gần nhất, đưa danh sách về trạng thái trước thao tác đó, trả về mã đơn giặt.
-        Không có thao tác nào thì trả None.
-        Mục 4.4: đẩy bộ thao tác vừa bỏ vào _lam_lai."""
-        if not self._lich_su:
-            return False
-        thao_tac = self._lich_su.pop
+        if self._lich_su.is_empty():
+            return None                    # Trả về None khi rỗng
+        thao_tac = self._lich_su.pop()     # Có dấu ()
         if thao_tac[0] == "dat":
             self.ds_nhan.pop()
         else:
             self.ds_nhan.insert(thao_tac[2], thao_tac[1])
-
-        self._lam_lai.append(thao_tac)
+        self._lam_lai.push(thao_tac)       # Dùng push() thay vì append()
         return thao_tac[1]
 
     def lam_lai(self):
-        """Mục 4.4. Làm lại thao tác ở đỉnh _lam_lai trực tiếp trên ds_nhan (không gọi dat_nhan, huy_nhan),
-        đẩy chính bộ đó vào _lich_su một lần, trả về mã đơn giặt. _lam_lai rỗng thì trả None."""
-        # HOAN_THIEN
-        pass
+        if self._lam_lai.is_empty():
+            return None
+        thao_tac = self._lam_lai.pop()
+        if thao_tac[0] == "dat":
+            self.ds_nhan.append(thao_tac[1])
+        else:
+            self.ds_nhan.pop(thao_tac[2])
+        self._lich_su.push(thao_tac)
+        return thao_tac[1]

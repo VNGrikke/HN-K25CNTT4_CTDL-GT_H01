@@ -3,7 +3,7 @@
 - **Mã đề:** 08
 - **Họ tên: Nguyen Van Vuong**
 - **Lớp:K25 CNTT4**
-- **Link repository:**
+- **Link repository:https://github.com/VNGrikke/HN-K25CNTT4_CTDL-GT_H01**
 - **Hệ điều hành (Windows/macOS): window**
 - **Phiên bản Python (gõ `python --version`):Python 3.14.5**
 
